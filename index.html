@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlas National Geographic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F2E7;
+    --paper-dim:#EDE6D3;
+    --ink:#15211A;
+    --ink-soft:#3A4A3E;
+    --ng-yellow:#FFCF01;
+    --expedition:#33604A;
+    --expedition-dark:#20402F;
+    --rust:#A6432E;
+    --radius:2px;
+    --shadow: 0 10px 30px rgba(21,33,26,0.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Source Serif 4', serif;
+    background:var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{
+    font-family:'Oswald', sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    margin:0;
+  }
+  button{font-family:inherit;cursor:pointer;}
+  a{color:inherit;text-decoration:none;}
+
+  /* ---------- FRAME MOTIF (signature element) ---------- */
+  .framed{
+    position:relative;
+    border:3px solid var(--ng-yellow);
+    padding:6px;
+    background:var(--ink);
+  }
+  .framed .frame-inner{
+    width:100%;height:100%;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg, var(--expedition-dark), var(--ink));
+    color:var(--paper);
+    font-size:2.6rem;
+  }
+
+  /* ---------- TOPBAR ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:40;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 20px;
+    background:var(--ink);
+    color:var(--paper);
+    box-shadow:var(--shadow);
+  }
+  .topbar .brand{
+    display:flex;align-items:center;gap:10px;
+    font-family:'Oswald',sans-serif;
+    font-weight:700;font-size:1.05rem;
+    letter-spacing:0.06em;text-transform:uppercase;
+  }
+  .brand .bar{width:10px;height:22px;background:var(--ng-yellow);display:inline-block;}
+  .topbar-actions{display:flex;gap:10px;align-items:center;}
+  .icon-btn{
+    background:transparent;border:1.5px solid var(--paper);color:var(--paper);
+    border-radius:50%;width:38px;height:38px;
+    display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+    transition:all .2s ease;
+  }
+  .icon-btn:hover{background:var(--ng-yellow);border-color:var(--ng-yellow);color:var(--ink);}
+
+  /* ---------- SIDEBAR (menú lateral desplegable) ---------- */
+  .sidebar-overlay{
+    position:fixed;inset:0;background:rgba(21,33,26,0.55);
+    opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:50;
+  }
+  .sidebar-overlay.open{opacity:1;pointer-events:auto;}
+  .sidebar{
+    position:fixed;top:0;left:0;height:100%;width:280px;
+    background:var(--expedition-dark);color:var(--paper);
+    transform:translateX(-100%);transition:transform .3s ease;
+    z-index:60;padding:20px 0;display:flex;flex-direction:column;
+  }
+  .sidebar.open{transform:translateX(0);}
+  .sidebar-head{padding:0 22px 18px;border-bottom:1px solid rgba(246,242,231,0.15);margin-bottom:10px;}
+  .sidebar-head .sub{font-size:0.75rem;opacity:0.7;letter-spacing:0.08em;}
+  .sidebar nav a{
+    display:flex;align-items:center;gap:12px;
+    padding:13px 22px;font-family:'Oswald',sans-serif;
+    text-transform:uppercase;font-size:0.9rem;letter-spacing:0.04em;
+    border-left:3px solid transparent;transition:all .2s ease;
+  }
+  .sidebar nav a:hover, .sidebar nav a.active{
+    background:rgba(255,207,1,0.1);border-left-color:var(--ng-yellow);color:var(--ng-yellow);
+  }
+  .sidebar-close{align-self:flex-end;margin:0 18px;background:none;border:none;color:var(--paper);font-size:1.4rem;}
+
+  /* ---------- SCREENS ---------- */
+  .app{max-width:1000px;margin:0 auto;padding:0 0 60px;}
+  .screen{display:none;padding:26px 22px;animation:fadeSlide .45s ease;}
+  .screen.active{display:block;}
+  @keyframes fadeSlide{
+    from{opacity:0; transform:translateY(14px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .eyebrow{
+    font-family:'Oswald',sans-serif;color:var(--rust);font-size:0.78rem;
+    letter-spacing:0.14em;text-transform:uppercase;margin-bottom:6px;
+  }
+  h2.screen-title{font-size:1.7rem;color:var(--ink);margin-bottom:18px;}
+
+  /* ---------- HOME ---------- */
+  .hero{
+    background:var(--ink);color:var(--paper);
+    padding:38px 24px;text-align:center;position:relative;
+    border-bottom:6px solid var(--ng-yellow);
+  }
+  .hero .bar{display:block;width:46px;height:6px;background:var(--ng-yellow);margin:0 auto 16px;}
+  .hero h1{font-size:2.2rem;line-height:1.05;}
+  .hero p{font-family:'Source Serif 4',serif;opacity:0.85;max-width:440px;margin:14px auto 22px;font-size:0.98rem;}
+  .btn-primary{
+    background:var(--ng-yellow);color:var(--ink);border:none;
+    font-family:'Oswald',sans-serif;font-weight:600;text-transform:uppercase;
+    letter-spacing:0.05em;padding:13px 30px;font-size:0.9rem;
+    box-shadow:var(--shadow);transition:transform .15s ease;
+  }
+  .btn-primary:hover{transform:translateY(-2px);}
+  .btn-ghost{
+    background:transparent;color:var(--ink);border:2px solid var(--ink);
+    font-family:'Oswald',sans-serif;font-weight:600;text-transform:uppercase;
+    letter-spacing:0.05em;padding:10px 22px;font-size:0.82rem;
+  }
+  .btn-ghost:hover{background:var(--ink);color:var(--paper);}
+
+  /* Carrusel */
+  .carousel{position:relative;margin:30px 0 10px;}
+  .carousel-track{display:flex;overflow:hidden;border:3px solid var(--ng-yellow);}
+  .carousel-slide{
+    min-width:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;
+    background:linear-gradient(135deg,var(--expedition-dark),var(--ink));
+    color:var(--paper);padding:44px 20px;transition:transform .5s ease;gap:10px;
+  }
+  .carousel-slide .emoji{font-size:3.2rem;}
+  .carousel-emoji-img{width:60px;height:60px;}
+  .carousel-slide .cap{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:0.06em;}
+  .carousel-controls{display:flex;justify-content:space-between;margin-top:8px;}
+  .carousel-dots{display:flex;gap:8px;justify-content:center;margin-top:10px;}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--paper-dim);border:1px solid var(--ink-soft);cursor:pointer;}
+  .dot.active{background:var(--ng-yellow);}
+  .arrow{background:var(--ink);color:var(--paper);border:none;width:34px;height:34px;font-size:1rem;}
+
+  .quick-links{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:26px;}
+  .quick-card{
+    background:var(--paper-dim);border:1px solid rgba(21,33,26,0.12);padding:16px;
+    display:flex;flex-direction:column;gap:6px;transition:all .2s ease;
+  }
+  .quick-card:hover{border-color:var(--ng-yellow);transform:translateY(-3px);box-shadow:var(--shadow);}
+  .quick-card .emoji{font-size:1.6rem;}
+  .quick-emoji-img{width:28px;height:28px;}
+  .quick-card .label{font-family:'Oswald',sans-serif;font-size:0.85rem;letter-spacing:0.03em;text-transform:uppercase;}
+
+  /* ---------- GRIDS: continentes / fauna / paises ---------- */
+  .filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;}
+  .chip{
+    padding:8px 14px;border:1.5px solid var(--ink);background:transparent;
+    font-family:'Oswald',sans-serif;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.04em;
+    border-radius:20px;transition:all .2s ease;
+  }
+  .chip.active,.chip:hover{background:var(--ink);color:var(--ng-yellow);}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;}
+  .card{
+    background:#fff;border:1px solid rgba(21,33,26,0.1);cursor:pointer;
+    display:flex;flex-direction:column;transition:all .2s ease;overflow:hidden;
+  }
+  .card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--ng-yellow);}
+  .card .thumb{
+    background:linear-gradient(135deg,var(--expedition),var(--expedition-dark));
+    color:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:2.2rem;height:92px;border-bottom:3px solid var(--ng-yellow);
+  }
+  .emoji-img{width:1em;height:1em;vertical-align:middle;display:inline-block;}
+  .map-node .emoji-img{width:26px;height:26px;display:block;margin:0 auto 4px;}
+  .hero-image{width:100%;max-width:280px;height:150px;margin:0 auto 18px;display:block;
+    border:3px solid var(--ng-yellow);background:var(--expedition-dark);object-fit:contain;padding:14px;}
+  .logo-mark{width:26px;height:26px;display:block;object-fit:contain;}
+  .card .body{padding:10px 12px;}
+  .card .name{font-family:'Oswald',sans-serif;font-size:0.92rem;text-transform:uppercase;letter-spacing:0.02em;}
+  .card .meta{font-size:0.76rem;color:var(--ink-soft);margin-top:2px;}
+
+  /* mapa interactivo simplificado */
+  .map-wrap{
+    background:var(--paper-dim);border:1px dashed var(--ink-soft);padding:20px;margin-bottom:24px;
+  }
+  .map-wrap .eyebrow{margin-bottom:12px;}
+  .map-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .map-node{
+    background:var(--ink);color:var(--paper);padding:16px 6px;text-align:center;
+    font-family:'Oswald',sans-serif;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.03em;
+    border:2px solid transparent;transition:all .2s ease;
+  }
+  .map-node:hover{border-color:var(--ng-yellow);color:var(--ng-yellow);}
+
+  /* ---------- SEARCH ---------- */
+  .search-box{display:flex;gap:8px;margin-bottom:18px;}
+  .search-box input{
+    flex:1;padding:12px 14px;border:2px solid var(--ink);background:#fff;
+    font-family:'Source Serif 4',serif;font-size:0.95rem;
+  }
+  .search-box input:focus{outline:2px solid var(--ng-yellow);}
+  .result-row{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:12px 14px;border-bottom:1px solid rgba(21,33,26,0.1);cursor:pointer;
+  }
+  .result-row:hover{background:var(--paper-dim);}
+  .result-emoji-img{width:22px;height:22px;}
+  .result-row .tag{font-size:0.72rem;color:var(--rust);font-family:'Oswald',sans-serif;text-transform:uppercase;}
+  .empty-state{padding:30px 10px;text-align:center;color:var(--ink-soft);font-style:italic;}
+
+  /* ---------- ABOUT ---------- */
+  .about-card{background:var(--ink);color:var(--paper);padding:26px;border-left:6px solid var(--ng-yellow);}
+  .about-card p{line-height:1.6;font-size:0.95rem;}
+  .about-card .field{margin-bottom:14px;}
+  .about-card .field .k{font-family:'Oswald',sans-serif;color:var(--ng-yellow);font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;}
+
+  /* ---------- MODAL (ventana emergente) ---------- */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(21,33,26,0.6);
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:80;padding:16px;
+  }
+  .modal-overlay.open{opacity:1;pointer-events:auto;}
+  .modal{
+    background:var(--paper);max-width:420px;width:100%;border-top:6px solid var(--ng-yellow);
+    box-shadow:var(--shadow);transform:translateY(20px);transition:transform .25s ease;
+    max-height:85vh;overflow-y:auto;
+  }
+  .modal-overlay.open .modal{transform:translateY(0);}
+  .modal-thumb{
+    background:linear-gradient(135deg,var(--expedition),var(--expedition-dark));
+    color:#fff;height:130px;display:flex;align-items:center;justify-content:center;font-size:3rem;
+  }
+  .modal-thumb .emoji-img{width:64px;height:64px;}
+  .modal-body{padding:20px;}
+  .modal-body h3{font-size:1.2rem;margin-bottom:4px;}
+  .modal-body .meta{color:var(--rust);font-family:'Oswald',sans-serif;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;}
+  .modal-body p{font-size:0.9rem;line-height:1.55;margin:0 0 8px;}
+  .modal-close{
+    position:absolute;top:10px;right:10px;background:var(--ink);color:var(--paper);
+    border:none;width:30px;height:30px;font-size:1rem;
+  }
+
+  footer.credits{text-align:center;padding:18px;font-size:0.75rem;color:var(--ink-soft);}
+
+  @media(min-width:640px){
+    .grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));}
+    .quick-links{grid-template-columns:repeat(4,1fr);}
+    .hero h1{font-size:2.8rem;}
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <button class="icon-btn" id="menuToggle" aria-label="Abrir menú">&#9776;</button>
+    <img class="logo-mark" alt="Logo referencial National Geographic" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='4' y='4' width='92' height='92' rx='10' fill='%23FFCF01'/%3E%3Crect x='16' y='16' width='68' height='68' rx='6' fill='%2315211A'/%3E%3Ctext x='50' y='63' font-family='Oswald,Arial,sans-serif' font-weight='700' font-size='34' fill='%23FFCF01' text-anchor='middle'%3ENG%3C/text%3E%3C/svg%3E">
+    <span><span class="bar"></span> ATLAS NATGEO</span>
+  </div>
+  <div class="topbar-actions">
+    <button class="icon-btn" onclick="showScreen('busqueda')" aria-label="Buscar">&#128269;</button>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="sidebar" id="sidebar">
+  <button class="sidebar-close" id="sidebarClose" aria-label="Cerrar menú">&times;</button>
+  <div class="sidebar-head">
+    <div class="display" style="font-size:1rem;color:#fff;">Menú Principal</div>
+    <div class="sub">Explora el atlas interactivo</div>
+  </div>
+  <nav>
+    <a href="#" data-nav="inicio">&#127760; Inicio</a>
+    <a href="#" data-nav="continentes">&#127757; Países</a>
+    <a href="#" data-nav="fauna">&#128034; Fauna</a>
+    <a href="#" data-nav="maravillas">&#9968; Maravillas Naturales</a>
+    <a href="#" data-nav="busqueda">&#128269; Búsqueda</a>
+    <a href="#" data-nav="acerca">&#8505; Acerca de</a>
+  </nav>
+</div>
+
+<div class="app">
+
+  <!-- PANTALLA: INICIO -->
+  <section class="screen active" id="screen-inicio">
+    <div class="hero">
+      <span class="bar"></span>
+      <img class="hero-image" alt="Imagen de bienvenida: mapamundi ilustrado del Atlas National Geographic" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 160'%3E%3Crect width='300' height='160' fill='%2320402F'/%3E%3Ccircle cx='150' cy='80' r='58' fill='none' stroke='%23FFCF01' stroke-width='2'/%3E%3Cellipse cx='150' cy='80' rx='58' ry='22' fill='none' stroke='%23FFCF01' stroke-width='1.5'/%3E%3Cellipse cx='150' cy='80' rx='24' ry='58' fill='none' stroke='%23FFCF01' stroke-width='1.5'/%3E%3Cline x1='92' y1='80' x2='208' y2='80' stroke='%23FFCF01' stroke-width='1.5'/%3E%3Ctext x='150' y='88' font-family='Oswald,Arial,sans-serif' font-size='40' text-anchor='middle'%3E%F0%9F%8C%8D%3C/text%3E%3C/svg%3E">
+      <h1>Atlas National<br>Geographic</h1>
+      <p>Explora continentes, países, culturas, fauna y maravillas naturales del planeta desde una sola aplicación.</p>
+      <button class="btn-primary" onclick="showScreen('continentes')">Explorar Atlas</button>
+    </div>
+
+    <div class="carousel">
+      <div class="carousel-track" id="carouselTrack"></div>
+      <div class="carousel-controls">
+        <button class="arrow" onclick="carouselMove(-1)">&#8592;</button>
+        <button class="arrow" onclick="carouselMove(1)">&#8594;</button>
+      </div>
+      <div class="carousel-dots" id="carouselDots"></div>
+    </div>
+
+    <div class="quick-links">
+      <div class="quick-card" onclick="showScreen('continentes')"><img class="emoji-img quick-emoji-img" alt="Países" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='72' font-size='60' text-anchor='middle'%3E%F0%9F%8C%8D%3C/text%3E%3C/svg%3E"><span class="label">Países</span></div>
+      <div class="quick-card" onclick="showScreen('fauna')"><img class="emoji-img quick-emoji-img" alt="Fauna" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='72' font-size='60' text-anchor='middle'%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E"><span class="label">Fauna</span></div>
+      <div class="quick-card" onclick="showScreen('maravillas')"><img class="emoji-img quick-emoji-img" alt="Maravillas naturales" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='72' font-size='60' text-anchor='middle'%3E%E2%9B%B0%EF%B8%8F%3C/text%3E%3C/svg%3E"><span class="label">Maravillas</span></div>
+      <div class="quick-card" onclick="showScreen('busqueda')"><img class="emoji-img quick-emoji-img" alt="Buscar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='72' font-size='60' text-anchor='middle'%3E%F0%9F%94%8D%3C/text%3E%3C/svg%3E"><span class="label">Buscar</span></div>
+    </div>
+  </section>
+
+  <!-- PANTALLA: CONTINENTES / MAPA -->
+  <section class="screen" id="screen-continentes">
+    <div class="eyebrow">Explorar por región</div>
+    <h2 class="screen-title">Continentes</h2>
+
+    <div class="map-wrap">
+      <div class="eyebrow">Mapa interactivo — toca una región</div>
+      <div class="map-grid" id="mapGrid"></div>
+    </div>
+
+    <div class="grid" id="continentGrid"></div>
+  </section>
+
+  <!-- PANTALLA: PAISES DE UN CONTINENTE -->
+  <section class="screen" id="screen-paises">
+    <div class="eyebrow" id="paisesEyebrow">Región</div>
+    <h2 class="screen-title" id="paisesTitle">Países</h2>
+    <button class="btn-ghost" onclick="showScreen('continentes')" style="margin-bottom:18px;">&#8592; Volver a continentes</button>
+    <div class="grid" id="paisesGrid"></div>
+  </section>
+
+  <!-- PANTALLA: FAUNA -->
+  <section class="screen" id="screen-fauna">
+    <div class="eyebrow">Especies representativas</div>
+    <h2 class="screen-title">Fauna</h2>
+    <div class="filter-row" id="faunaFilters"></div>
+    <div class="grid" id="faunaGrid"></div>
+  </section>
+
+  <!-- PANTALLA: MARAVILLAS NATURALES -->
+  <section class="screen" id="screen-maravillas">
+    <div class="eyebrow">Paisajes y fenómenos</div>
+    <h2 class="screen-title">Maravillas Naturales</h2>
+    <div class="grid" id="maravillasGrid"></div>
+  </section>
+
+  <!-- PANTALLA: BUSQUEDA -->
+  <section class="screen" id="screen-busqueda">
+    <div class="eyebrow">Búsqueda dinámica</div>
+    <h2 class="screen-title">Buscar en el Atlas</h2>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Escribe un país, animal o maravilla natural…">
+    </div>
+    <div id="searchResults"></div>
+  </section>
+
+  <!-- PANTALLA: ACERCA DE -->
+  <section class="screen" id="screen-acerca">
+    <div class="eyebrow">Ficha del proyecto</div>
+    <h2 class="screen-title">Acerca de</h2>
+    <div class="about-card">
+      <div class="field"><div class="k">Nombre del proyecto</div><div>Atlas National Geographic</div></div>
+      <div class="field"><div class="k">Nombre del estudiante</div><div>Joshua Xavier Anaya Coreas</div></div>
+      <div class="field"><div class="k">Sección</div><div>3-1 DS</div></div>
+      <div class="field"><div class="k">Descripción</div>
+        <p>Atlas National Geographic es una aplicación educativa interactiva que permite explorar continentes,
+        países, culturas, fauna y maravillas naturales del mundo mediante una interfaz moderna e intuitiva,
+        con navegación entre pantallas, búsqueda dinámica, filtros por continente y ventanas emergentes de detalle.</p>
+      </div>
+      <div class="field"><div class="k">Módulo</div><div>3.8 — Actividad de Recuperación, III Período</div></div>
+    </div>
+  </section>
+
+</div>
+
+<footer class="credits">Instituto Nacional General Francisco Menéndez — Depto. de Informática · Prototipo educativo, imágenes referenciales.</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" style="position:relative;">
+    <button class="modal-close" id="modalClose">&times;</button>
+    <div class="modal-thumb" id="modalThumb"></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ================= UTILIDAD: IMÁGENES (SVG embebido, sin dependencias externas) ================= */
+function emojiImg(emoji, alt, cls){
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text x='50' y='74' font-size='74' text-anchor='middle'>${emoji}</text></svg>`;
+  const uri = 'data:image/svg+xml,' + encodeURIComponent(svg);
+  return `<img src="${uri}" alt="${alt}" class="${cls||'emoji-img'}" loading="lazy">`;
+}
+
+/* ================= DATOS ================= */
+const continentes = [
+  {id:'america', nombre:'América', emoji:'🌎', dato:'Se extiende del Ártico a la Antártida, con la Amazonía como su gran pulmón verde.'},
+  {id:'europa', nombre:'Europa', emoji:'🏰', dato:'Cuna de decenas de idiomas y fronteras antiguas en un territorio relativamente pequeño.'},
+  {id:'asia', nombre:'Asia', emoji:'🏯', dato:'El continente más extenso y poblado, hogar del Himalaya y del desierto de Gobi.'},
+  {id:'africa', nombre:'África', emoji:'🦁', dato:'Cuenta con la mayor diversidad de grandes mamíferos del planeta.'},
+  {id:'oceania', nombre:'Oceanía', emoji:'🏝️', dato:'Miles de islas dispersas en el Pacífico, con ecosistemas únicos y aislados.'},
+  {id:'antartida', nombre:'Antártida', emoji:'🧊', dato:'El continente más frío y con mayor reserva de agua dulce del mundo, casi sin población fija.'}
+];
+
+const paises = {
+  america:[
+    {nombre:'México', capital:'Ciudad de México', dato:'Hogar de la mariposa monarca y de pirámides prehispánicas.'},
+    {nombre:'Brasil', capital:'Brasilia', dato:'Alberga la mayor parte de la selva amazónica.'},
+    {nombre:'Canadá', capital:'Ottawa', dato:'Tiene la costa más extensa del mundo.'}
+  ],
+  europa:[
+    {nombre:'Francia', capital:'París', dato:'El país más visitado del mundo por turistas.'},
+    {nombre:'Italia', capital:'Roma', dato:'Posee el mayor número de sitios Patrimonio de la Humanidad.'},
+    {nombre:'Noruega', capital:'Oslo', dato:'Famosa por sus fiordos y auroras boreales.'}
+  ],
+  asia:[
+    {nombre:'Japón', capital:'Tokio', dato:'Archipiélago con más de 6,800 islas.'},
+    {nombre:'India', capital:'Nueva Delhi', dato:'Segundo país más poblado del mundo.'},
+    {nombre:'Nepal', capital:'Katmandú', dato:'Hogar del monte Everest.'}
+  ],
+  africa:[
+    {nombre:'Kenia', capital:'Nairobi', dato:'Reconocida por sus grandes reservas de vida silvestre.'},
+    {nombre:'Egipto', capital:'El Cairo', dato:'Cuna de una de las civilizaciones más antiguas del mundo.'},
+    {nombre:'Sudáfrica', capital:'Pretoria', dato:'Tiene tres capitales y una biodiversidad excepcional.'}
+  ],
+  oceania:[
+    {nombre:'Australia', capital:'Canberra', dato:'Único país que ocupa un continente completo.'},
+    {nombre:'Nueva Zelanda', capital:'Wellington', dato:'Conocida por sus paisajes verdes y montañosos.'},
+    {nombre:'Fiyi', capital:'Suva', dato:'Archipiélago de más de 300 islas en el Pacífico Sur.'}
+  ],
+  antartida:[
+    {nombre:'Territorio Antártico', capital:'Sin capital', dato:'Regulado por el Tratado Antártico, dedicado a la investigación científica.'}
+  ]
+};
+
+const fauna = [
+  {nombre:'León', continente:'africa', emoji:'🦁', dato:'Vive en manadas y es conocido como el "rey de la selva" aunque habita sabanas.'},
+  {nombre:'Panda Gigante', continente:'asia', emoji:'🐼', dato:'Se alimenta casi exclusivamente de bambú durante todo el día.'},
+  {nombre:'Águila Calva', continente:'america', emoji:'🦅', dato:'Símbolo nacional de Estados Unidos, con una vista extraordinaria.'},
+  {nombre:'Canguro', continente:'oceania', emoji:'🦘', dato:'Se desplaza a grandes saltos y puede alcanzar 70 km/h.'},
+  {nombre:'Pingüino Emperador', continente:'antartida', emoji:'🐧', dato:'Resiste temperaturas de hasta -60°C incubando a su cría sobre las patas.'},
+  {nombre:'Lobo Gris', continente:'europa', emoji:'🐺', dato:'Vive en manadas familiares con una estructura social muy definida.'}
+];
+
+const maravillas = [
+  {nombre:'Cataratas del Iguazú', continente:'america', emoji:'💦', dato:'Sistema de 275 saltos de agua entre Argentina y Brasil.'},
+  {nombre:'Auroras Boreales', continente:'europa', emoji:'🌌', dato:'Fenómeno luminoso visible en el cielo nocturno cerca de los polos.'},
+  {nombre:'Monte Everest', continente:'asia', emoji:'🏔️', dato:'La montaña más alta del mundo sobre el nivel del mar.'},
+  {nombre:'Desierto del Sahara', continente:'africa', emoji:'🏜️', dato:'El desierto cálido más grande del planeta.'},
+  {nombre:'Gran Barrera de Coral', continente:'oceania', emoji:'🐠', dato:'El mayor sistema de arrecifes de coral del mundo.'},
+  {nombre:'Glaciares Antárticos', continente:'antartida', emoji:'🧊', dato:'Contienen cerca del 70% del agua dulce del planeta.'}
+];
+
+/* ================= NAVEGACIÓN ================= */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const target = document.getElementById('screen-'+id);
+  if(target){ target.classList.add('active'); target.scrollTop = 0; }
+  window.scrollTo({top:0, behavior:'smooth'});
+  closeSidebar();
+  document.querySelectorAll('.sidebar nav a').forEach(a=>a.classList.toggle('active', a.dataset.nav===id));
+}
+
+function showPaises(continenteId){
+  const c = continentes.find(x=>x.id===continenteId);
+  document.getElementById('paisesEyebrow').textContent = c.emoji + ' ' + c.nombre;
+  document.getElementById('paisesTitle').textContent = 'Países de ' + c.nombre;
+  const grid = document.getElementById('paisesGrid');
+  grid.innerHTML = '';
+  (paises[continenteId]||[]).forEach(p=>{
+    grid.innerHTML += `
+      <div class="card" onclick='openModal(${JSON.stringify({titulo:p.nombre, meta:"Capital: "+p.capital, emoji:c.emoji, texto:p.dato})})'>
+        <div class="thumb">${emojiImg(c.emoji, p.nombre)}</div>
+        <div class="body">
+          <div class="name">${p.nombre}</div>
+          <div class="meta">Capital: ${p.capital}</div>
+        </div>
+      </div>`;
+  });
+  showScreen('paises');
+}
+
+/* ================= SIDEBAR ================= */
+const sidebar = document.getElementById('sidebar');
+const sidebarOverlay = document.getElementById('sidebarOverlay');
+function openSidebar(){ sidebar.classList.add('open'); sidebarOverlay.classList.add('open'); }
+function closeSidebar(){ sidebar.classList.remove('open'); sidebarOverlay.classList.remove('open'); }
+document.getElementById('menuToggle').addEventListener('click', openSidebar);
+document.getElementById('sidebarClose').addEventListener('click', closeSidebar);
+sidebarOverlay.addEventListener('click', closeSidebar);
+document.querySelectorAll('.sidebar nav a').forEach(a=>{
+  a.addEventListener('click', e=>{
+    e.preventDefault();
+    showScreen(a.dataset.nav);
+  });
+});
+
+/* ================= MODAL (ventana emergente) ================= */
+const modalOverlay = document.getElementById('modalOverlay');
+function openModal(info){
+  document.getElementById('modalThumb').innerHTML = emojiImg(info.emoji, info.titulo, 'emoji-img');
+  document.getElementById('modalBody').innerHTML = `
+    <h3>${info.titulo}</h3>
+    <div class="meta">${info.meta}</div>
+    <p>${info.texto}</p>`;
+  modalOverlay.classList.add('open');
+}
+document.getElementById('modalClose').addEventListener('click', ()=>modalOverlay.classList.remove('open'));
+modalOverlay.addEventListener('click', e=>{ if(e.target===modalOverlay) modalOverlay.classList.remove('open'); });
+
+/* ================= RENDER: CONTINENTES + MAPA ================= */
+const mapGrid = document.getElementById('mapGrid');
+const continentGrid = document.getElementById('continentGrid');
+continentes.forEach(c=>{
+  mapGrid.innerHTML += `<div class="map-node" onclick="showPaises('${c.id}')">${emojiImg(c.emoji, c.nombre)}${c.nombre}</div>`;
+  continentGrid.innerHTML += `
+    <div class="card" onclick='openModal(${JSON.stringify({titulo:c.nombre, meta:"Continente", emoji:c.emoji, texto:c.dato})})'>
+      <div class="thumb">${emojiImg(c.emoji, c.nombre)}</div>
+      <div class="body"><div class="name">${c.nombre}</div><div class="meta">Ver países →</div></div>
+    </div>`;
+});
+// separar clic para abrir países directamente desde la tarjeta principal
+continentGrid.querySelectorAll('.card').forEach((card,i)=>{
+  card.addEventListener('dblclick', ()=>showPaises(continentes[i].id));
+});
+
+/* ================= RENDER: FAUNA + FILTRO ================= */
+const faunaFilters = document.getElementById('faunaFilters');
+const faunaGrid = document.getElementById('faunaGrid');
+let faunaActiveFilter = 'todos';
+
+function renderFauna(){
+  faunaGrid.innerHTML = '';
+  const lista = faunaActiveFilter==='todos' ? fauna : fauna.filter(f=>f.continente===faunaActiveFilter);
+  if(lista.length===0){ faunaGrid.innerHTML = '<div class="empty-state">No hay especies para este filtro.</div>'; return; }
+  lista.forEach(f=>{
+    const cName = continentes.find(c=>c.id===f.continente)?.nombre || '';
+    faunaGrid.innerHTML += `
+      <div class="card" onclick='openModal(${JSON.stringify({titulo:f.nombre, meta:cName, emoji:f.emoji, texto:f.dato})})'>
+        <div class="thumb">${emojiImg(f.emoji, f.nombre)}</div>
+        <div class="body"><div class="name">${f.nombre}</div><div class="meta">${cName}</div></div>
+      </div>`;
+  });
+}
+faunaFilters.innerHTML = '<button class="chip active" data-f="todos">Todos</button>' +
+  continentes.map(c=>`<button class="chip" data-f="${c.id}">${c.emoji} ${c.nombre}</button>`).join('');
+faunaFilters.querySelectorAll('.chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    faunaFilters.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    faunaActiveFilter = chip.dataset.f;
+    renderFauna();
+  });
+});
+renderFauna();
+
+/* ================= RENDER: MARAVILLAS ================= */
+const maravillasGrid = document.getElementById('maravillasGrid');
+maravillas.forEach(m=>{
+  const cName = continentes.find(c=>c.id===m.continente)?.nombre || '';
+  maravillasGrid.innerHTML += `
+    <div class="card" onclick='openModal(${JSON.stringify({titulo:m.nombre, meta:cName, emoji:m.emoji, texto:m.dato})})'>
+      <div class="thumb">${emojiImg(m.emoji, m.nombre)}</div>
+      <div class="body"><div class="name">${m.nombre}</div><div class="meta">${cName}</div></div>
+    </div>`;
+});
+
+/* ================= CARRUSEL ================= */
+const carouselData = [
+  {emoji:'🌍', cap:'Explora el mundo continente por continente'},
+  {emoji:'🦓', cap:'Descubre fauna representativa de cada región'},
+  {emoji:'🌋', cap:'Conoce maravillas naturales asombrosas'},
+  {emoji:'🧭', cap:'Navega el atlas con búsqueda dinámica'}
+];
+let carouselIndex = 0;
+const carouselTrack = document.getElementById('carouselTrack');
+const carouselDots = document.getElementById('carouselDots');
+carouselData.forEach((s,i)=>{
+  carouselTrack.innerHTML += `<div class="carousel-slide">${emojiImg(s.emoji, s.cap, 'emoji-img carousel-emoji-img')}<span class="cap">${s.cap}</span></div>`;
+  carouselDots.innerHTML += `<span class="dot ${i===0?'active':''}" data-i="${i}"></span>`;
+});
+function carouselMove(dir){
+  carouselIndex = (carouselIndex + dir + carouselData.length) % carouselData.length;
+  updateCarousel();
+}
+function updateCarousel(){
+  carouselTrack.style.transform = `translateX(-${carouselIndex*100}%)`;
+  carouselTrack.querySelectorAll('.carousel-slide').forEach((el,i)=>{
+    el.style.transform = 'none';
+  });
+  carouselTrack.style.display='flex';
+  carouselTrack.style.transition='transform .5s ease';
+  carouselTrack.style.width='100%';
+  carouselTrack.querySelectorAll('.carousel-slide').forEach(s=>s.style.minWidth='100%');
+  carouselTrack.style.transform = `translateX(-${carouselIndex*100}%)`;
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active', i===carouselIndex));
+}
+document.querySelectorAll('.dot').forEach(d=>d.addEventListener('click', ()=>{ carouselIndex = +d.dataset.i; updateCarousel(); }));
+setInterval(()=>carouselMove(1), 5000);
+updateCarousel();
+
+/* ================= BÚSQUEDA DINÁMICA ================= */
+const searchInput = document.getElementById('searchInput');
+const searchResults = document.getElementById('searchResults');
+
+function buildSearchIndex(){
+  const idx = [];
+  continentes.forEach(c=> idx.push({tipo:'Continente', nombre:c.nombre, emoji:c.emoji, meta:'Continente', texto:c.dato}));
+  Object.keys(paises).forEach(cid=>{
+    const cName = continentes.find(c=>c.id===cid)?.nombre;
+    paises[cid].forEach(p=> idx.push({tipo:'País', nombre:p.nombre, emoji:'📍', meta:cName+' · Capital: '+p.capital, texto:p.dato}));
+  });
+  fauna.forEach(f=>{
+    const cName = continentes.find(c=>c.id===f.continente)?.nombre;
+    idx.push({tipo:'Fauna', nombre:f.nombre, emoji:f.emoji, meta:cName, texto:f.dato});
+  });
+  maravillas.forEach(m=>{
+    const cName = continentes.find(c=>c.id===m.continente)?.nombre;
+    idx.push({tipo:'Maravilla', nombre:m.nombre, emoji:m.emoji, meta:cName, texto:m.dato});
+  });
+  return idx;
+}
+const searchIndex = buildSearchIndex();
+
+function renderSearch(query){
+  searchResults.innerHTML = '';
+  if(!query){ searchResults.innerHTML = '<div class="empty-state">Escribe para buscar países, fauna, maravillas naturales o continentes.</div>'; return; }
+  const q = query.toLowerCase();
+  const matches = searchIndex.filter(item => item.nombre.toLowerCase().includes(q));
+  if(matches.length===0){ searchResults.innerHTML = '<div class="empty-state">Sin resultados para "'+query+'".</div>'; return; }
+  matches.forEach(item=>{
+    const row = document.createElement('div');
+    row.className='result-row';
+    row.innerHTML = `<div style="display:flex;align-items:center;gap:8px;">${emojiImg(item.emoji, item.nombre, 'emoji-img result-emoji-img')} <span><strong>${item.nombre}</strong><br><span class="tag">${item.tipo}</span></span></div><span>›</span>`;
+    row.addEventListener('click', ()=> openModal({titulo:item.nombre, meta:item.meta, emoji:item.emoji, texto:item.texto}));
+    searchResults.appendChild(row);
+  });
+}
+searchInput.addEventListener('input', e=> renderSearch(e.target.value.trim()));
+renderSearch('');
+</script>
+</body>
+</html>
